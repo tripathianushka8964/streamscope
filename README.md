@@ -1,84 +1,69 @@
-# StreamScope — Netflix Analytics & ML Explorer
+# StreamScope: Full-Stack Netflix Data Analysis & Content Classification
 
-A beginner-friendly **full-stack web project** built from the existing `streamscope` data analysis and machine learning notebooks.
+An end-to-end data science and full-stack web application exploring the Netflix Movies and TV Shows dataset (**8,807 titles**). StreamScope combines **Exploratory Data Analysis (EDA)**, a **Random Forest Classifier** (77.20% accuracy), and an interactive **Django + SQLite + React 18** web dashboard.
 
-- **Frontend:** HTML5, CSS3, Vanilla JS (`fetch`), React 18, and Chart.js (zero Node.js build step required)
-- **Backend:** Django + SQLite ORM + JSON API + Scikit-Learn model serving (`outputs/models/netflix_classifier.pkl`)
+---
 
-## Project Structure
+## Key Features
+
+### 1. Data Science & Machine Learning
+* **Exploratory Data Analysis (`streamscope.ipynb`):** Cleans raw Netflix data (`8,807 × 12` → `8,807 × 17` by fixing 3 misplaced duration values, filling missing values with `"Unknown"`, and engineering `year_added`, `month_added`, `month_num`, `primary_country`, and `primary_genre`) and generates 5 visualizations in `outputs/figures/`.
+* **Machine Learning (`netflix_ml_model.ipynb`):** Trains a `RandomForestClassifier` (100 trees) using `release_year`, `year_added`, `primary_country`, and `rating` to classify titles as **Movie** or **TV Show**, achieving **77.20% accuracy**. Saved to `outputs/models/netflix_classifier.pkl` alongside a confusion matrix chart.
+
+### 2. Full-Stack Web Application (`backend/`)
+* **Overview Dashboard:** KPI cards (`8,807` total titles, `6,131` Movies, `2,676` TV Shows, `85` countries) and 6 interactive Chart.js charts (including a Total/Split toggle on yearly additions).
+* **Explore Catalog:** Debounced search, filters for type, country (`85`), rating (`14`), and genre (`36`), sorting, pagination, and a title detail modal on click.
+* **ML Predictor:** Live prediction form with quick-try presets, animated Movie vs. TV Show probability bars, feature importance chart, confusion matrix, and classification report.
+* **Notebook Charts:** Gallery of all 6 original Matplotlib PNG figures served directly from `outputs/figures/` with a click-to-zoom lightbox.
+
+---
+
+## Key Trends & Insights
+
+* **Movies vs. TV Shows:** Netflix's catalog is heavily movie-dominant, with **6,131 Movies (69.6%)** compared to **2,676 TV Shows (30.4%)**—more than twice as many movies as shows.
+* **Top Content-Producing Countries:** Production is concentrated in the **United States** (~3,200 titles), followed by **India** (~1,000 titles) and the **United Kingdom** (~600+ titles). Canada, Japan, France, South Korea, Spain, Mexico, and Australia round out the top 10.
+* **Yearly Growth Trend:** Annual additions remained minimal from **2008 to 2014** before expanding rapidly in **2015–2016**. Additions peaked in **2019** (~2,000 titles), followed by a slight decline in **2020** (~1,880) and **2021** (~1,500).
+* **Monthly Seasonality:** Additions average 700–800 titles per month. **July** and **December** are the peak months (800+ titles), while **February** has the fewest additions (~560 titles).
+
+---
+
+## Tech Stack
+
+* **Data & ML:** Python, Pandas, Matplotlib, Scikit-learn, Joblib, JupyterLab
+* **Backend:** Django, SQLite (`backend/db.sqlite3`)
+* **Frontend:** HTML, CSS, JavaScript, React 18 (CDN + Babel standalone), Chart.js (zero build step)
+
+---
+
+## Folder Structure
 
 ```text
-streamscope/
-├── netflix_titles.csv                  # Original raw dataset (8,807 rows)
-├── streamscope.ipynb                   # Data cleaning & EDA notebook
-├── netflix_ml_model.ipynb              # Random Forest ML training notebook
-├── data/processed/netflix_cleaned.csv  # Cleaned dataset (17 columns)
+├── backend/
+│   ├── api/
+│   │   ├── management/commands/
+│   │   │   └── load_netflix_data.py   # Imports CSV into SQLite
+│   │   ├── admin.py                   # Django admin registration
+│   │   ├── ml_service.py              # Model loader, encoders & live predictions
+│   │   ├── models.py                  # NetflixTitle ORM model
+│   │   ├── urls.py                    # API & figure routes
+│   │   └── views.py                   # JSON endpoints & React entrypoint
+│   ├── static/
+│   │   ├── css/styles.css             # Dark Netflix-inspired theme
+│   │   └── js/
+│   │       ├── api.js                 # Fetch API helpers
+│   │       ├── app.jsx                # 4-view React application
+│   │       └── charts.jsx             # Reusable Chart.js wrapper
+│   ├── streamscope_project/           # Django settings, urls, wsgi
+│   ├── templates/index.html           # Main HTML entrypoint
+│   ├── manage.py
+│   └── requirements.txt
+├── data/processed/
+│   └── netflix_cleaned.csv            # Cleaned dataset (8,807 × 17)
 ├── outputs/
-│   ├── figures/                        # 6 saved matplotlib PNG charts
-│   └── models/netflix_classifier.pkl   # Saved RandomForestClassifier (77.20% accuracy)
-└── backend/                            # Django + React full-stack web app
-    ├── manage.py
-    ├── requirements.txt
-    ├── streamscope_project/            # Django project settings & URLs
-    ├── api/
-    │   ├── models.py                   # NetflixTitle SQLite database model
-    │   ├── admin.py                    # Django admin registration
-    │   ├── ml_service.py               # Loads netflix_classifier.pkl & predicts
-    │   ├── views.py                    # API endpoints + frontend view + figure server
-    │   ├── urls.py                     # App routes
-    │   └── management/commands/
-    │       └── load_netflix_data.py    # Imports CSV into SQLite
-    ├── templates/index.html            # Main HTML page loading React & Chart.js
-    └── static/
-        ├── css/styles.css              # Responsive dark theme styles
-        └── js/
-            ├── api.js                  # Fetch API helpers
-            ├── charts.jsx              # Reusable Chart.js React wrapper
-            └── app.jsx                 # React UI (Overview, Catalog, Predictor, Charts)
-```
-
-## Features
-
-1. **Overview Dashboard** — KPI cards (total titles, movies, TV shows, countries, top rating) and 6 interactive Chart.js charts (Movies vs. TV Shows, Yearly Additions with Total/Split toggle, Top 10 Countries, Monthly Additions, Top 10 Ratings, Top 10 Genres).
-2. **Explore Catalog** — Live debounced search across title/director/cast/description, dropdown filters (type, country, rating, genre), sorting, pagination, and a detailed popup modal for every title.
-3. **ML Predictor** — Interactive form connected to the saved `RandomForestClassifier` (`outputs/models/netflix_classifier.pkl`) with quick-try presets, probability bars, feature importance chart, confusion matrix, and classification report.
-4. **Notebook Charts** — Gallery displaying the 6 original matplotlib PNG figures from `outputs/figures/` with lightbox preview.
-
-## How to Run Locally
-
-Use your Anaconda Python (which already has `pandas`, `scikit-learn`, `joblib`, and `django` installed):
-
-```powershell
-# 1. Run migrations (already done once)
-C:\Users\HP\anaconda3\python.exe backend\manage.py migrate
-
-# 2. Load the cleaned CSV into SQLite (already done once)
-C:\Users\HP\anaconda3\python.exe backend\manage.py load_netflix_data
-
-# 3. Start the Django development server
-C:\Users\HP\anaconda3\python.exe backend\manage.py runserver
-```
-
-Then open **http://127.0.0.1:8000/** in your browser.
-
-*(Optional)* Explore the built-in Django Admin panel by creating a superuser:
-
-```powershell
-C:\Users\HP\anaconda3\python.exe backend\manage.py createsuperuser
-```
-
-## API Endpoints
-
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `GET` | `/` | Serves the React frontend |
-| `GET` | `/api/overview/` | KPI stats & chart series data |
-| `GET` | `/api/filters/` | Unique dropdown options (countries, ratings, genres) |
-| `GET` | `/api/titles/?q=&type=&country=&rating=&genre=&sort=&page=` | Paginated catalog search & filter |
-| `GET` | `/api/titles/<show_id>/` | Single title detail |
-| `GET` | `/api/ml/info/` | Model accuracy, feature importances, confusion matrix & dropdowns |
-| `POST` | `/api/ml/predict/` | Predicts `Movie` vs `TV Show` from 4 JSON inputs |
-| `GET` | `/api/figures/` | Lists saved notebook PNG charts |
-| `GET` | `/figures/<filename>` | Serves a notebook PNG chart |
-
-> **Note:** The frontend loads React 18, Babel, Chart.js, and the Inter font from public CDNs, so an internet connection is needed when viewing the page in the browser.
+│   ├── figures/                       # 6 saved Matplotlib PNG charts
+│   └── models/
+│       └── netflix_classifier.pkl     # Trained Random Forest model
+├── netflix_titles.csv                 # Raw dataset (8,807 × 12)
+├── streamscope.ipynb                  # EDA & visualizations notebook
+├── netflix_ml_model.ipynb             # ML training & evaluation notebook
+└── README.md
