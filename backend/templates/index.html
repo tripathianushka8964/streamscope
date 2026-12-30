@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamScope — Netflix Analytics & ML Explorer</title>
+
+  <!-- Clean sans-serif font with system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
+</head>
+<body>
+  <!-- React mounts inside this root element -->
+  <div id="root">
+    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;color:#a1a1aa;font-family:Inter,sans-serif;">
+      Loading StreamScope...
+    </div>
+  </div>
+
+  <!-- Chart.js for interactive dashboard visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+  <!-- React 18 + Babel standalone (no Node.js build step required!) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- App scripts: vanilla JS helpers + React JSX components -->
+  <script src="{% static 'js/api.js' %}"></script>
+  <script type="text/babel" src="{% static 'js/charts.jsx' %}"></script>
+  <script type="text/babel" src="{% static 'js/app.jsx' %}"></script>
+</body>
+</html>
